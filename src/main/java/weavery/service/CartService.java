@@ -1,0 +1,99 @@
+package weavery.service;
+
+import org.springframework.stereotype.Service;
+import weavery.model.Cart;
+import weavery.model.Customer;
+import weavery.repository.CartRepository;
+import java.time.LocalDateTime;
+import weavery.repository.CartItemsRepository;
+import weavery.model.CartItems;
+import weavery.model.ProductVariant;
+
+import java.util.Optional;
+
+@Service
+public class CartService {
+
+    private final CartRepository cartRepository;
+
+    private final CartItemsRepository cartItemsRepository;
+
+    private final InventoryService inventoryService;
+
+    public CartService(CartRepository cartRepository,
+                       CartItemsRepository cartItemsRepository,
+                       InventoryService inventoryService) {
+        this.cartRepository = cartRepository;
+        this.cartItemsRepository = cartItemsRepository;
+        this.inventoryService = inventoryService;
+    }
+
+    public Optional<Cart> findCartByCustomer(Customer customer){
+        return cartRepository.findByCustomer(customer);
+    }
+
+    //creates cart
+    private Cart createCart(Customer customer) {
+        Cart cart = new Cart();
+        LocalDateTime now = LocalDateTime.now();
+
+        cart.setCustomer(customer);
+        cart.setCreatedAt(now);
+        cart.setUpdatedAt(now);
+
+        return cartRepository.save(cart);
+    }
+
+    // returns the existing cart when the Optional contains one.
+    // If it’s empty, it calls createCart(customer).
+    public Cart getOrCreateCart(Customer customer) {
+        return findCartByCustomer(customer)
+                .orElseGet(() -> createCart(customer));
+    }
+
+    //This builds the item in memory. The add-to-cart method will decide whether to
+    // build a new item or update an existing one, then save the result.
+    private CartItems createCartItem(Cart cart, ProductVariant productVariant, int quantity) {
+        CartItems item = new CartItems();
+        item.setCart(cart);
+        item.setProductVariant(productVariant);
+        item.setQuantity(quantity);
+        return item;
+    }
+
+    // rejects zero or negative quantities
+    public void addToCart(Customer customer, ProductVariant productVariant, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero.");
+        }
+
+        int availableQuantity = inventoryService.getAvailableQuantity(
+                productVariant.getProductVariantId());
+
+        if (quantity > availableQuantity) {
+            throw new IllegalArgumentException("Requested quantity exceeds available stock.");
+        }
+
+        Cart cart = getOrCreateCart(customer);
+
+        Optional<CartItems> existingItem =
+                cartItemsRepository.findByCartAndProductVariant(cart, productVariant);
+
+        int currentQuantity = existingItem
+                .map(item -> item.getQuantity())
+                .orElse(0);
+
+        if (quantity > availableQuantity - currentQuantity) {
+            throw new IllegalArgumentException(
+                    "Total cart quantity exceeds available stock.");
+        }
+
+        int newQuantity = currentQuantity + quantity;
+
+        CartItems item = existingItem.orElseGet(
+                () -> createCartItem(cart, productVariant, quantity));
+
+        item.setQuantity(newQuantity);
+        cartItemsRepository.save(item);
+    }
+}

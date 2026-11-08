@@ -1,0 +1,50 @@
+package weavery.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
+import weavery.model.Product;
+
+import org.springframework.data.domain.Pageable;
+import weavery.model.ProductVariant;
+import weavery.repository.ProductRepository;
+import weavery.repository.ProductVariantRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
+
+
+    public ProductService(ProductRepository productRepository, ProductVariantRepository productVariantRepository) {
+        this.productRepository = productRepository;
+        this.productVariantRepository = productVariantRepository;
+    }
+
+    public Page<Product> getActiveProducts(Pageable pageable) {
+        return productRepository.findByActiveTrue(pageable);
+    }
+
+    public Page<Product> searchProducts(String productName, Pageable pageable){
+        return productRepository.findByNameContainingIgnoreCaseAndActiveTrue(productName, pageable);
+    }
+
+    public Page<Product> getProductsByCategory(Integer categoryId, Pageable pageable){
+        return productRepository.findByCategories_CategoryIdAndActiveTrue(categoryId, pageable);
+    }
+
+    public Optional<Product> getProductById(Integer productId) {
+        return productRepository.findById(productId);
+    }
+
+    public List<ProductVariant> findByProductAndProductId(Integer productId) {
+        return productVariantRepository.findByProduct_ProductId(productId);
+    }
+
+    public List<ProductVariant> getProductVariants(Integer productId) {
+        return productVariantRepository.findByProduct_ProductId(productId);
+    }
+}

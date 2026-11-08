@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Details</title>
+    <style>
+        .size-option.selected {
+            background-color: black;
+            color: white;
+        }
+
+        .size-option:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+  <div>
+      <img th:src="${product.image}" th:alt="${product.name}">
+    <h1 th:text="${product.name}"></h1>
+    <p th:text="${product.price}"></p>
+  </div>
+  <div th:each="variant : ${variants}">
+
+      <button type="button"
+              class="size-option"
+              th:text="${variant.size}"
+              th:attr="data-variant-id=${variant.productVariantId}"
+              th:disabled="${!stockStatus[variant.productVariantId]}"
+              onclick="selectSize(this)">
+      </button>
+
+      <span th:unless="${stockStatus[variant.productVariantId]}">
+        Out of stock
+    </span>
+  </div>
+
+  <input type="hidden" id="selectedVariantId" name="variantId">
+  <div>
+      <label for="quantity">Quantity:</label>
+
+      <input type="number"
+             id="quantity"
+             name="quantity"
+             min="1"
+             value="1"
+             required>
+  </div>
+  <button type="button" id="addToCartBtn" disabled>
+      Add to Cart
+  </button>
+
+  <script>
+      function selectSize(button) {
+          // Remove selection from all size buttons
+          document.querySelectorAll(".size-option").forEach(btn => {
+              btn.classList.remove("selected");
+          });
+
+          // Highlight the clicked button
+          button.classList.add("selected");
+
+          // Remember the selected variant ID
+          document.getElementById("selectedVariantId").value =
+              button.dataset.variantId;
+
+          document.getElementById("addToCartBtn").disabled = false;
+      }
+  </script>
+
+
+</body>
+</html>
