@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Product Details</title>
+    <title th:text="${product.name}">Product Details</title>
     <style>
         .size-option.selected {
             background-color: black;
@@ -16,59 +16,62 @@
     </style>
 </head>
 <body>
-  <div>
-      <img th:src="${product.image}" th:alt="${product.name}">
-    <h1 th:text="${product.name}"></h1>
-    <p th:text="${product.price}"></p>
-  </div>
-  <div th:each="variant : ${variants}">
+<div th:if="${successMessage}" class="alert alert-success" role="alert">
+    <p th:text="${successMessage}"></p>
+</div>
+<div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+    <p th:text="${errorMessage}"></p>
+</div>
 
-      <button type="button"
-              class="size-option"
-              th:text="${variant.size}"
-              th:attr="data-variant-id=${variant.productVariantId}"
-              th:disabled="${!stockStatus[variant.productVariantId]}"
-              onclick="selectSize(this)">
-      </button>
+<div class="product-info">
+    <img th:src="@{${product.image}}" th:alt="${product.name}" />
+    <h1 th:text="${product.name}">Product Name</h1>
+    <p th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+</div>
 
-      <span th:unless="${stockStatus[variant.productVariantId]}">
-        Out of stock
-    </span>
-  </div>
+<form th:action="@{/cart/items}" method="post">
 
-  <input type="hidden" id="selectedVariantId" name="variantId">
-  <div>
-      <label for="quantity">Quantity:</label>
+    <div class="size-selector">
+        <button type="button"
+                class="size-option"
+                th:each="variant : ${variants}"
+                th:data-variant-id="${variant.productVariantId}"
+                th:disabled="${!stockStatus[variant.productVariantId]}"
+                onclick="selectSize(this)">
+            <span th:text="${variant.size}"></span>
+            <span th:if="${!stockStatus[variant.productVariantId]}"> - Out of stock</span>
+        </button>
+    </div>
 
-      <input type="number"
-             id="quantity"
-             name="quantity"
-             min="1"
-             value="1"
-             required>
-  </div>
-  <button type="button" id="addToCartBtn" disabled>
-      Add to Cart
-  </button>
+    <input type="hidden" id="selectedVariantId" name="variantId" value="" required />
 
-  <script>
-      function selectSize(button) {
-          // Remove selection from all size buttons
-          document.querySelectorAll(".size-option").forEach(btn => {
-              btn.classList.remove("selected");
-          });
+    <div class="quantity-selector">
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" required />
+    </div>
 
-          // Highlight the clicked button
-          button.classList.add("selected");
+    <button type="submit" id="addToCartBtn" disabled>
+        Add to Cart
+    </button>
+</form>
 
-          // Remember the selected variant ID
-          document.getElementById("selectedVariantId").value =
-              button.dataset.variantId;
+<script>
+    function selectSize(button) {
+        // Remove selection from all size buttons
+        document.querySelectorAll(".size-option").forEach(btn => {
+            btn.classList.remove("selected");
+        });
 
-          document.getElementById("addToCartBtn").disabled = false;
-      }
-  </script>
+        // Highlight the clicked button
+        button.classList.add("selected");
 
+        // Remember the selected variant ID
+        document.getElementById("selectedVariantId").value =
+            button.dataset.variantId;
+
+        document.getElementById("addToCartBtn").disabled = false;
+    }
+</script>
 
 </body>
 </html>

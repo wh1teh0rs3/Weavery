@@ -47,4 +47,8 @@ public class ProductService {
     public List<ProductVariant> getProductVariants(Integer productId) {
         return productVariantRepository.findByProduct_ProductId(productId);
     }
+
+    public Optional<ProductVariant> getVariantById(Integer variantId){
+        return productVariantRepository.findById(variantId);
+    }
 }

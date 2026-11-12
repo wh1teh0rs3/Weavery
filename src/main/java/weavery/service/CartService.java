@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import weavery.repository.CartItemsRepository;
 import weavery.model.CartItems;
 import weavery.model.ProductVariant;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -62,6 +63,7 @@ public class CartService {
     }
 
     // rejects zero or negative quantities
+    @Transactional
     public void addToCart(Customer customer, ProductVariant productVariant, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than zero.");
@@ -95,5 +97,6 @@ public class CartService {
 
         item.setQuantity(newQuantity);
         cartItemsRepository.save(item);
+        cart.setUpdatedAt(LocalDateTime.now());
     }
 }
