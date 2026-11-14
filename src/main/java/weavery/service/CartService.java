@@ -10,6 +10,8 @@ import weavery.model.CartItems;
 import weavery.model.ProductVariant;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -98,5 +100,11 @@ public class CartService {
         item.setQuantity(newQuantity);
         cartItemsRepository.save(item);
         cart.setUpdatedAt(LocalDateTime.now());
+    }
+
+    public List<CartItems> getCartItemsForCustomer(Customer customer) {
+        return findCartByCustomer(customer)
+                .map(cart -> cartItemsRepository.findByCart(cart))
+                .orElseGet(Collections::emptyList);
     }
 }

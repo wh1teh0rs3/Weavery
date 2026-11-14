@@ -1,15 +1,20 @@
 package weavery.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import weavery.model.CartItems;
 import weavery.model.Customer;
 import weavery.model.ProductVariant;
 import weavery.repository.CustomerRepository;
 import weavery.service.CartService;
 import weavery.service.ProductService;
+import org.springframework.ui.Model;
+import java.util.List;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 
 @Controller
@@ -50,7 +55,27 @@ public class CartController {
         }
 
         return "redirect:/products/" + productId;
+    }
 
+    @GetMapping("/cart")
+    public String showCart(Principal principal, Model model){
+        String email = principal.getName();
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
 
+        List<CartItems> cartItems = cartService.getCartItemsForCustomer(customer);
+        BigDecimal subtotal = BigDecimal.ZERO;
+
+        for (CartItems item : cartItems) {
+            BigDecimal price = item.getProductVariant().getProduct().getPrice();
+            BigDecimal quantity = BigDecimal.valueOf(item.getQuantity());
+            BigDecimal lineTotal = price.multiply(quantity);
+            subtotal = subtotal.add(lineTotal);
+        }
+
+        model.addAttribute("cartItems", cartItems);
+        model.addAttribute("subtotal", subtotal);
+
+        return "cart";
     }
 }
