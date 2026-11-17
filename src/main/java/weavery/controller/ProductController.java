@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import weavery.model.Product;
 import weavery.model.ProductVariant;
@@ -33,11 +34,20 @@ public class ProductController {
     }
 
     @GetMapping("/products")
-    public String showProducts(Model model){
+    public String showProducts(Model model,
+                               @RequestParam(defaultValue = "") String q){
         Pageable pageable = PageRequest.of(0, 20);
+        q = q.trim();
+        Page<Product> products;
 
-        Page<Product> products = productService.getActiveProducts(pageable);
+        if (q.isBlank()) {
+            products = productService.getActiveProducts(pageable);
+        } else {
+            products = productService.searchProducts(q, pageable);
+        }
+
         model.addAttribute("products", products);
+        model.addAttribute("q", q);
 
         return "products";
     }
