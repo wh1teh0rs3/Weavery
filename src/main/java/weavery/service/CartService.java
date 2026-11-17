@@ -134,4 +134,18 @@ public class CartService {
         cartRepository.save(cart);
     }
 
+    @Transactional
+    public void removeCartItem(Customer customer, Integer cartItemId){
+        Cart cart = findCartByCustomer(customer)
+                .orElseThrow(() -> new IllegalArgumentException("Cart not found for customer."));
+
+        CartItems cartItem = cartItemsRepository.findByCartAndCartItemId(cart, cartItemId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart item not found."));
+
+
+        cartItemsRepository.delete(cartItem);
+        cart.setUpdatedAt(LocalDateTime.now());
+
+        cartRepository.save(cart);
+    }
 }

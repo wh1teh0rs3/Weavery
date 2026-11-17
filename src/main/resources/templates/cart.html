@@ -35,10 +35,17 @@
                 <td th:text="${item.productVariant.product.name}">Product Name</td>
                 <td th:text="${item.productVariant.size}">M</td>
                 <td th:text="${item.productVariant.color}">Black</td>
+                <!-- update item quantity -->
                 <td>
                     <form method="post" th:action="@{/cart/items/{cartItemId}/quantity(cartItemId=${item.cartItemId})}">
                         <input type="number" name="quantity" th:value="${item.quantity}" min="1" required />
                         <button type="submit">Update</button>
+                    </form>
+                </td>
+                <!-- remove item -->
+                <td>
+                    <form method="post" th:action="@{/cart/items/{cartItemId}/remove(cartItemId=${item.cartItemId})}">
+                        <button type="submit">Remove</button>
                     </form>
                 </td>
                 <td th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price, 1, 2)}">$0.00</td>

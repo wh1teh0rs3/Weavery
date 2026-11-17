@@ -99,5 +99,21 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    @PostMapping("/cart/items/{cartItemId}/remove")
+    public String deleteCartItem(Principal principal,
+                                     @PathVariable Integer cartItemId,
+                                     RedirectAttributes redirectAttributes) {
+        String email = principal.getName();
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
 
+        try {
+            cartService.removeCartItem(customer, cartItemId);
+            redirectAttributes.addFlashAttribute("successMessage", "Deleted cart item.");
+        } catch(IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+
+        return "redirect:/cart";
+    }
 }
