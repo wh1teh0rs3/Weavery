@@ -107,4 +107,31 @@ public class CartService {
                 .map(cart -> cartItemsRepository.findByCart(cart))
                 .orElseGet(Collections::emptyList);
     }
+
+    @Transactional
+    public void updateCartItemQuantity(Customer customer, Integer cartItemId, int quantity){
+        if (quantity < 1){
+            throw new IllegalArgumentException("Quantity must be at least 1.");
+        }
+
+        Cart cart = findCartByCustomer(customer)
+                .orElseThrow(() -> new IllegalArgumentException("Cart not found for customer."));
+
+        CartItems cartItem = cartItemsRepository.findByCartAndCartItemId(cart, cartItemId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart item not found."));
+
+        int availableStock = inventoryService.getAvailableQuantity(
+                cartItem.getProductVariant().getProductVariantId());
+
+        if (quantity > availableStock){
+            throw new IllegalArgumentException("Requested quantity exceeds available stock (" + availableStock + ").");
+        }
+
+        cartItem.setQuantity(quantity);
+        cart.setUpdatedAt(LocalDateTime.now());
+
+        cartItemsRepository.save(cartItem);
+        cartRepository.save(cart);
+    }
+
 }

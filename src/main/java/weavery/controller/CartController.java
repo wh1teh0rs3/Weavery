@@ -2,6 +2,7 @@ package weavery.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -78,4 +79,25 @@ public class CartController {
 
         return "cart";
     }
+
+    @PostMapping("/cart/items/{cartItemId}/quantity")
+    public String updateCartQuantity(Principal principal,
+                                     @RequestParam Integer quantity,
+                                     @PathVariable Integer cartItemId,
+                                     RedirectAttributes redirectAttributes){
+        String email = principal.getName();
+        Customer customer = customerRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        try {
+            cartService.updateCartItemQuantity(customer, cartItemId, quantity);
+            redirectAttributes.addFlashAttribute("successMessage", "Updated cart item quantity.");
+        } catch(IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+
+        return "redirect:/cart";
+    }
+
+
 }

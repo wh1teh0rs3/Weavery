@@ -6,6 +6,13 @@
 </head>
 <body>
     <h1>Shopping Cart</h1>
+    <!-- feedback messages -->
+    <div th:if="${successMessage}" class="alert alert-success" role="alert">
+        <p th:text="${successMessage}"></p>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+        <p th:text="${errorMessage}"></p>
+    </div>
 
     <!-- Empty Cart State -->
     <div th:if="${#lists.isEmpty(cartItems)}">
@@ -28,7 +35,12 @@
                 <td th:text="${item.productVariant.product.name}">Product Name</td>
                 <td th:text="${item.productVariant.size}">M</td>
                 <td th:text="${item.productVariant.color}">Black</td>
-                <td th:text="${item.quantity}">1</td>
+                <td>
+                    <form method="post" th:action="@{/cart/items/{cartItemId}/quantity(cartItemId=${item.cartItemId})}">
+                        <input type="number" name="quantity" th:value="${item.quantity}" min="1" required />
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
                 <td th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price, 1, 2)}">$0.00</td>
             </tr>
             </tbody>
