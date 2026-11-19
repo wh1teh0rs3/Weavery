@@ -7,11 +7,14 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import weavery.dto.CheckoutForm;
 import weavery.model.CartItems;
 import weavery.model.Customer;
+import weavery.model.Order;
 import weavery.repository.CustomerRepository;
 import weavery.service.CartService;
+import weavery.service.OrderService;
 
 import java.math.BigDecimal;
 import java.security.Principal;
@@ -22,15 +25,18 @@ public class CheckoutController {
 
     private final CustomerRepository customerRepository;
     private final CartService cartService;
+    private final OrderService orderService;
 
     public CheckoutController(CustomerRepository customerRepository,
-                          CartService cartService){
+                          CartService cartService,
+                              OrderService orderService){
         this.customerRepository = customerRepository;
         this.cartService = cartService;
+        this.orderService = orderService;
     }
 
     @GetMapping("/checkout")
-    public String checkout(Principal principal, Model model) {
+    public String checkout(Principal principal, Model model){
         String email = principal.getName();
         Customer customer = customerRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
@@ -62,7 +68,8 @@ public class CheckoutController {
             @Valid @ModelAttribute("checkoutForm") CheckoutForm checkoutForm,
             BindingResult bindingResult,
             Principal principal,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
         String email = principal.getName();
         Customer customer = customerRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
@@ -88,8 +95,15 @@ public class CheckoutController {
             return "checkout";
         }
 
-        return "checkout";
+        try {
+            Order order = orderService.createPendingOrder(customer, checkoutForm);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Pending order " + order.getOrderId() + " created.");
+            return "redirect:/cart";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            return "checkout";
+        }
     }
-
-
 }
