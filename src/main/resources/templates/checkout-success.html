@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Order confirmation</title></head>
+<body>
+<h1>Order confirmation</h1>
+<p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+<div th:if="${order != null}">
+    <p th:if="${order.orderStatus == 'PAID'}">Payment confirmed. Thank you for your order!</p>
+    <p th:if="${order.orderStatus == 'PAID_STOCK_ISSUE'}" role="alert">Your payment was received, but stock changed during checkout. Please contact the shop with your order number for fulfillment or a refund. Avoid paying again for this order.</p>
+    <p>Order number: <strong th:text="${order.orderId}"></strong></p>
+    <p>Total: <strong th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></strong></p>
+</div>
+<a th:href="@{/products}">Continue shopping</a>
+<a th:href="@{/cart}">View cart</a>
+</body>
+</html>

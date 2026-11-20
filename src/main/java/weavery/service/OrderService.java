@@ -2,17 +2,23 @@ package weavery.service;
 
 
 import org.springframework.stereotype.Service;
+import com.stripe.model.checkout.Session;
 import org.springframework.transaction.annotation.Transactional;
 import weavery.dto.CheckoutForm;
 import weavery.model.*;
 import weavery.repository.AddressesRepository;
 import weavery.repository.CustomerRepository;
+import weavery.repository.CartItemsRepository;
+import weavery.repository.WarehouseInventoryRepository;
 import weavery.repository.OrderRepository;
 import weavery.repository.OrderItemsRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.Objects;
 
 @Service
 public class OrderService {
@@ -25,17 +31,23 @@ public class OrderService {
     private final CartService cartService;
 
     private final InventoryService inventoryService;
+    private final WarehouseInventoryRepository warehouseInventoryRepository;
+    private final CartItemsRepository cartItemsRepository;
 
     public OrderService(OrderRepository orderRepository,
                         OrderItemsRepository orderItemsRepository,
                         AddressesRepository addressesRepository,
                         CartService cartService,
-                        InventoryService inventoryService){
+                        InventoryService inventoryService,
+                        WarehouseInventoryRepository warehouseInventoryRepository,
+                        CartItemsRepository cartItemsRepository){
         this.orderRepository = orderRepository;
         this.orderItemsRepository = orderItemsRepository;
         this.addressesRepository = addressesRepository;
         this.cartService = cartService;
         this.inventoryService = inventoryService;
+        this.warehouseInventoryRepository = warehouseInventoryRepository;
+        this.cartItemsRepository = cartItemsRepository;
     }
 
     // creates Pending Order
@@ -101,6 +113,62 @@ public class OrderService {
         return order;
     }
 
+    @Transactional
+    public Order completePayment(Session session, String customerEmail) {
+        Order order = orderRepository.findByStripeSessionId(session.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Order not found for this payment."));
+        if (!order.getCustomerId().getEmail().equals(customerEmail)) {
+            throw new IllegalArgumentException("This order belongs to a different account.");
+        }
+        if (!"payment".equals(session.getMode()) || !"complete".equals(session.getStatus())
+                || !"paid".equals(session.getPaymentStatus()) || !"usd".equals(session.getCurrency())
+                || !order.getOrderId().toString().equals(session.getClientReferenceId())
+                || !Objects.equals(session.getAmountTotal(), order.getTotalAmount().movePointRight(2).longValueExact())) {
+            throw new IllegalArgumentException("Payment has not been verified for this order.");
+        }
+        // The order lock and status check make refreshing the return page safe.
+        if ("PAID".equals(order.getOrderStatus()) || "PAID_STOCK_ISSUE".equals(order.getOrderStatus())) {
+            return order;
+        }
+        if (!"PENDING_PAYMENT".equals(order.getOrderStatus())) {
+            throw new IllegalArgumentException("This order cannot be completed.");
+        }
+        List<OrderItems> items = orderItemsRepository.findByOrderId(order);
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("This order has no items. Contact the shop about your payment.");
+        }
+        items.sort(Comparator.comparing(item -> item.getProductVariant().getProductVariantId()));
+        List<WarehouseInventory> inventories = new ArrayList<>();
+        // Check every item before changing any stock, locking variants in a consistent order.
+        for (OrderItems item : items) {
+            WarehouseInventory inventory = warehouseInventoryRepository.findByProductVariant(item.getProductVariant())
+                    .orElse(null);
+            if (inventory == null || item.getQuantity() < 1 || inventory.getQuantityAvailable() < item.getQuantity()) {
+                order.setOrderStatus("PAID_STOCK_ISSUE");
+                return order;
+            }
+            inventories.add(inventory);
+        }
+        List<CartItems> cartItems = cartService.getCartItemsForCustomer(order.getCustomerId());
+        for (int index = 0; index < items.size(); index++) {
+            OrderItems purchased = items.get(index);
+            WarehouseInventory inventory = inventories.get(index);
+            inventory.setQuantityAvailable(inventory.getQuantityAvailable() - purchased.getQuantity());
+            for (CartItems cartItem : cartItems) {
+                if (cartItem.getProductVariant().getProductVariantId().equals(purchased.getProductVariant().getProductVariantId())) {
+                    int remaining = cartItem.getQuantity() - purchased.getQuantity();
+                    if (remaining <= 0) {
+                        cartItemsRepository.delete(cartItem);
+                    } else {
+                        cartItem.setQuantity(remaining);
+                    }
+                    cartItem.getCart().setUpdatedAt(LocalDateTime.now());
+                }
+            }
+        }
+        order.setOrderStatus("PAID");
+        return order;
+    }
 
 
 
