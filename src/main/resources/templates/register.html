@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+</head>
+<body>
+<h1>Create account</h1>
+
+<!-- Error Message -->
+<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+<!-- Registration Form -->
+<form method="post" th:action="@{/register}" th:object="${registrationForm}">
+    <div>
+        <label for="firstName">First name</label>
+        <input id="firstName"
+               type="text"
+               th:field="*{firstName}"
+               maxlength="100"
+               required />
+        <p th:if="${#fields.hasErrors('firstName')}"
+           th:errors="*{firstName}"></p>
+    </div>
+
+    <div>
+        <label for="lastName">Last name</label>
+        <input id="lastName"
+               type="text"
+               th:field="*{lastName}"
+               maxlength="100"
+               required />
+        <p th:if="${#fields.hasErrors('lastName')}"
+           th:errors="*{lastName}"></p>
+    </div>
+
+    <div>
+        <label for="email">Email</label>
+        <input id="email"
+               type="email"
+               th:field="*{email}"
+               maxlength="255"
+               required />
+        <p th:if="${#fields.hasErrors('email')}"
+           th:errors="*{email}"></p>
+    </div>
+
+    <div>
+        <label for="password">Password</label>
+        <input id="password"
+               type="password"
+               th:field="*{password}"
+               minlength="8"
+               maxlength="64"
+               required />
+        <p th:if="${#fields.hasErrors('password')}"
+           th:errors="*{password}"></p>
+    </div>
+
+    <div>
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword"
+               type="password"
+               th:field="*{confirmPassword}"
+               required />
+        <p th:if="${#fields.hasErrors('confirmPassword')}"
+           th:errors="*{confirmPassword}"></p>
+    </div>
+
+    <button type="submit">Create account</button>
+</form>
+
+<p>Already have an account? <a th:href="@{/login}">Sign in</a></p>
+</body>
+</html>
