@@ -1,13 +1,14 @@
 package weavery.service;
 
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import com.stripe.model.checkout.Session;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import weavery.dto.CheckoutForm;
 import weavery.model.*;
 import weavery.repository.AddressesRepository;
-import weavery.repository.CustomerRepository;
 import weavery.repository.CartItemsRepository;
 import weavery.repository.WarehouseInventoryRepository;
 import weavery.repository.OrderRepository;
@@ -15,10 +16,7 @@ import weavery.repository.OrderItemsRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Comparator;
-import java.util.ArrayList;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 public class OrderService {
@@ -171,6 +169,20 @@ public class OrderService {
     }
 
 
+    public List<Order> getOrdersForCustomer(Customer customer){
+        //sort by newest
+        return orderRepository.findByCustomerIdOrderByOrderDateDesc(customer);
+    }
+
+    public Order getOrderForCustomer(Integer orderId, Customer customer){
+        return orderRepository.findByOrderIdAndCustomerId(orderId, customer)
+                .orElseThrow(() -> new ResponseStatusException
+                        (HttpStatus.NOT_FOUND, "Order not found"));
+    }
+
+    public List<OrderItems> getOrderItems(Order order){
+        return orderItemsRepository.findByOrderId(order);
+    }
 
 }
 

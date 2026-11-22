@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My orders</title>
+</head>
+<body>
+<h1>My orders</h1>
+<nav>
+    <a th:href="@{/products}">Browse products</a>
+</nav>
+
+<!-- Empty State -->
+<div th:if="${#lists.isEmpty(orders)}">
+    <p>You haven’t placed any orders yet</p>
+</div>
+
+<!-- Orders Table -->
+<div th:unless="${#lists.isEmpty(orders)}">
+    <table>
+        <thead>
+        <tr>
+            <th>Order number</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Details</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.orderId}">1</td>
+            <td th:text="${order.orderDate}">2026-11-21</td>
+            <td th:text="${order.orderStatus}">PENDING</td>
+            <td th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+            <td>
+                <a th:href="@{/orders/{orderId}(orderId=${order.orderId})}">View details</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

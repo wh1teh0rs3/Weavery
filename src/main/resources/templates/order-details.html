@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Details</title>
+</head>
+<body>
+<h1>Order Details</h1>
+<nav>
+    <a th:href="@{/orders}">Back to my orders</a>
+</nav>
+
+<!-- Order Summary -->
+<div class="order-summary">
+    <p><strong>Order Number:</strong> <span th:text="${order.orderId}">3</span></p>
+    <p><strong>Date:</strong> <span th:text="${order.orderDate}">2026-11-21</span></p>
+    <p><strong>Status:</strong> <span th:text="${order.orderStatus}">PAID</span></p>
+    <p><strong>Total:</strong> <span th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</span></p>
+</div>
+
+<!-- Items Table -->
+<h2>Items</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Product</th>
+        <th>Size</th>
+        <th>Color</th>
+        <th>Quantity</th>
+        <th>Unit price</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="item : ${orderItems}">
+        <td th:text="${item.productVariant.product.name}">Product Name</td>
+        <td th:text="${item.productVariant.size}">M</td>
+        <td th:text="${item.productVariant.color}">Black</td>
+        <td th:text="${item.quantity}">1</td>
+        <td th:text="'$' + ${#numbers.formatDecimal(item.priceAtPurchase, 1, 2)}">$0.00</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
