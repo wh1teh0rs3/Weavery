@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin dashboard</title>
+</head>
+<body>
+
+<h1>Admin dashboard</h1>
+
+<p><a th:href="@{/products}" href="/products">Back to shop</a></p>
+
+<form method="get" th:action="@{/admin}" action="/admin">
+    <label for="period">Period:</label>
+    <select id="period" name="period">
+        <option value="all" th:selected="${period == 'all'}">All time</option>
+        <option value="year" th:selected="${period == 'year'}">This year</option>
+        <option value="sixMonths" th:selected="${period == 'sixMonths'}">Last 6 months</option>
+        <option value="threeMonths" th:selected="${period == 'threeMonths'}">Last 3 months</option>
+        <option value="month" th:selected="${period == 'month'}">This month</option>
+        <option value="week" th:selected="${period == 'week'}">This week</option>
+    </select>
+    <button type="submit">Apply</button>
+</form>
+
+<div>
+    <h2>Total revenue</h2>
+    <p th:text="'$' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">$0.00</p>
+</div>
+
+<div>
+    <h2>Total paid orders</h2>
+    <p th:text="${totalOrders}">0</p>
+</div>
+
+<div>
+    <h2>Low stock alerts</h2>
+    <p th:text="${lowStockCount}">0</p>
+</div>
+
+<div>
+    <a th:href="@{/admin/products}" href="/admin/products">Manage products</a>
+</div>
+
+<h2>Low stock items</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Product</th>
+        <th>Size</th>
+        <th>Color</th>
+        <th>Available</th>
+        <th>Minimum</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="inventory : ${lowStockItems}">
+        <td th:text="${inventory.productVariant.product.name}"></td>
+        <td th:text="${inventory.productVariant.size}"></td>
+        <td th:text="${inventory.productVariant.color}"></td>
+        <td th:text="${inventory.quantityAvailable}"></td>
+        <td th:text="${inventory.minimumStock}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(lowStockItems)}">No low stock items.</p>
+
+</body>
+</html>

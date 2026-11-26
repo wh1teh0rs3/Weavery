@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import weavery.model.Customer;
 import weavery.model.Order;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,4 +20,10 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     List<Order> findByCustomerIdOrderByOrderDateDesc(Customer customer);
 
     Optional<Order> findByOrderIdAndCustomerId(Integer orderId, Customer customer);
+
+    //Admin
+    List<Order> findByOrderStatus(String status);
+
+    List<Order> findByOrderStatusAndOrderDateGreaterThanEqualAndOrderDateLessThan
+            (String status, LocalDateTime start, LocalDateTime end);
 }

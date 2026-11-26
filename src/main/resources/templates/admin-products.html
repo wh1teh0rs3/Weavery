@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage products</title>
+</head>
+<body>
+
+<h1>Manage products</h1>
+
+<p><a th:href="@{/admin}" href="/admin">Back to dashboard</a></p>
+<p><a th:href="@{/admin/products/new}" href="/admin/products/new">Add product</a></p>
+
+<p th:if="${#lists.isEmpty(products)}">No products found.</p>
+
+<p>Deleting a product removes it from the shop while preserving past orders.</p>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Active</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="product : ${products}">
+        <td th:text="${product.productId}"></td>
+        <td th:text="${product.name}"></td>
+        <td th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}"></td>
+        <td th:text="${product.active}"></td>
+        <td>
+            <a th:href="@{/admin/products/{id}/edit(id=${product.productId})}">Edit</a>
+            <a th:href="@{/admin/products/{id}/variants(id=${product.productId})}">Variants / inventory</a>
+            <form method="post"
+                  th:action="@{/admin/products/{id}/delete(id=${product.productId})}">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

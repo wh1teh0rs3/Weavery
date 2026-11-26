@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Variant details</title>
+</head>
+<body>
+
+<h1 th:text="${product.name}">Product Name</h1>
+
+<p>
+    <a th:href="@{/admin/products/{id}/variants(id=${product.productId})}">Back to variants</a>
+</p>
+
+<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+<form method="post"
+      th:object="${variantForm}"
+      th:action="${variantId == null}
+              ? @{/admin/products/{productId}/variants/new(productId=${product.productId})}
+              : @{/admin/products/{productId}/variants/{variantId}/edit(
+                  productId=${product.productId}, variantId=${variantId})}">
+
+    <div>
+        <label for="size">Size</label>
+        <input id="size" type="text" th:field="*{size}" maxlength="30" required>
+        <p th:if="${#fields.hasErrors('size')}" th:errors="*{size}"></p>
+    </div>
+
+    <div>
+        <label for="color">Color</label>
+        <input id="color" type="text" th:field="*{color}" maxlength="55" required>
+        <p th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></p>
+    </div>
+
+    <div>
+        <label for="sku">SKU</label>
+        <input id="sku" type="text" th:field="*{sku}" maxlength="255" required>
+        <p th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></p>
+    </div>
+
+    <div>
+        <label for="quantityAvailable">Available</label>
+        <input id="quantityAvailable" type="number" th:field="*{quantityAvailable}" min="0" step="1" required>
+        <span>Enter the total stock available, not the amount to add.</span>
+        <p th:if="${#fields.hasErrors('quantityAvailable')}" th:errors="*{quantityAvailable}"></p>
+    </div>
+
+    <div>
+        <label for="minimumStock">Minimum</label>
+        <input id="minimumStock" type="number" th:field="*{minimumStock}" min="0" step="1" required>
+        <p th:if="${#fields.hasErrors('minimumStock')}" th:errors="*{minimumStock}"></p>
+    </div>
+
+    <button type="submit">Save variant</button>
+</form>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage variants</title>
+</head>
+<body>
+
+<h1 th:text="${product.name}">Product Name</h1>
+
+<p><a th:href="@{/admin/products}" href="/admin/products">Back to products</a></p>
+<p><a th:href="@{/admin/products/{id}/variants/new(id=${product.productId})}">Add variant</a></p>
+
+<p th:if="${#lists.isEmpty(inventoryItems)}">No variants found for this product.</p>
+
+<table>
+    <thead>
+    <tr>
+        <th>Size</th>
+        <th>Color</th>
+        <th>SKU</th>
+        <th>Available</th>
+        <th>Minimum</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="inventory : ${inventoryItems}">
+        <td th:text="${inventory.productVariant.size}"></td>
+        <td th:text="${inventory.productVariant.color}"></td>
+        <td th:text="${inventory.productVariant.sku}"></td>
+        <td th:text="${inventory.quantityAvailable}"></td>
+        <td th:text="${inventory.minimumStock}"></td>
+        <td>
+            <a th:href="@{/admin/products/{productId}/variants/{variantId}/edit(
+                        productId=${product.productId},
+                        variantId=${inventory.productVariant.productVariantId})}">Edit</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
