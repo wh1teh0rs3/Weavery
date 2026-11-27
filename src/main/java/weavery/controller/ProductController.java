@@ -1,6 +1,7 @@
 package weavery.controller;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.data.domain.PageRequest;
@@ -35,19 +36,32 @@ public class ProductController {
 
     @GetMapping("/products")
     public String showProducts(Model model,
-                               @RequestParam(defaultValue = "") String q){
-        Pageable pageable = PageRequest.of(0, 20);
+                               @RequestParam(defaultValue = "") String q,
+                               @RequestParam(required = false) Integer categoryId,
+                               @RequestParam(defaultValue = "0") int page){
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0), 20, Sort.by("productId").ascending());
         q = q.trim();
         Page<Product> products;
 
-        if (q.isBlank()) {
-            products = productService.getActiveProducts(pageable);
+        if (categoryId == null) {
+            if (q.isBlank()) {
+                products = productService.getActiveProducts(pageable);
+            } else {
+                products = productService.searchProducts(q, pageable);
+            }
         } else {
-            products = productService.searchProducts(q, pageable);
+            if (q.isBlank()) {
+                products = productService.getProductsByCategory(categoryId, pageable);
+            } else {
+                products = productService.searchProductsByCategory(categoryId, q, pageable);
+            }
         }
 
         model.addAttribute("products", products);
         model.addAttribute("q", q);
+        model.addAttribute("categories", productService.getCategories());
+        model.addAttribute("categoryId", categoryId);
 
         return "products";
     }

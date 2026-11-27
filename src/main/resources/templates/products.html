@@ -6,9 +6,19 @@
 </head>
 <body>
 <h1>Products</h1>
+<form method="get" th:action="@{/products}">
+<!-- category dropdown -->
+<label for="categoryId">Category:</label>
+<select id="categoryId" name="categoryId">
+    <option value="">All categories</option>
+    <option th:each="category : ${categories}"
+            th:value="${category.categoryId}"
+            th:text="${category.categoryName}"
+            th:selected="${category.categoryId == categoryId}">
+    </option>
+</select>
 
 <!-- Search Form -->
-<form method="get" th:action="@{/products}">
     <label for="searchQuery">Search products:</label>
     <input type="text"
            id="searchQuery"
@@ -35,6 +45,21 @@
         </li>
     </ul>
 </div>
+
+<!--pagination -->
+<nav th:if="${products.totalPages > 0}">
+    <a th:if="${products.hasPrevious()}"
+       th:href="@{/products(q=${q}, categoryId=${categoryId}, page=${products.number - 1})}">
+        Previous
+    </a>
+
+    <span th:text="|Page ${products.number + 1} of ${products.totalPages}|"></span>
+
+    <a th:if="${products.hasNext()}"
+       th:href="@{/products(q=${q}, categoryId=${categoryId}, page=${products.number + 1})}">
+        Next
+    </a>
+</nav>
 
 </body>
 </html>

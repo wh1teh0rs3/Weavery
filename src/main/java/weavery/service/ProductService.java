@@ -2,10 +2,12 @@ package weavery.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import weavery.model.Categories;
 import weavery.model.Product;
 
 import org.springframework.data.domain.Pageable;
 import weavery.model.ProductVariant;
+import weavery.repository.CategoriesRepository;
 import weavery.repository.ProductRepository;
 import weavery.repository.ProductVariantRepository;
 
@@ -17,11 +19,14 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
+    private final CategoriesRepository categoriesRepository;
 
 
-    public ProductService(ProductRepository productRepository, ProductVariantRepository productVariantRepository) {
+    public ProductService(ProductRepository productRepository, ProductVariantRepository productVariantRepository,
+                          CategoriesRepository categoriesRepository) {
         this.productRepository = productRepository;
         this.productVariantRepository = productVariantRepository;
+        this.categoriesRepository = categoriesRepository;
     }
 
     public Page<Product> getActiveProducts(Pageable pageable) {
@@ -50,5 +55,16 @@ public class ProductService {
 
     public Optional<ProductVariant> getVariantById(Integer variantId){
         return productVariantRepository.findById(variantId);
+    }
+
+    public List<Categories> getCategories(){
+        return categoriesRepository.findAll();
+    }
+
+    public Page<Product> searchProductsByCategory(
+            Integer categoryId, String name, Pageable pageable) {
+        return productRepository
+                .findByCategories_CategoryIdAndNameContainingIgnoreCaseAndActiveTrue(
+                        categoryId, name, pageable);
     }
 }

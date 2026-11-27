@@ -22,4 +22,8 @@ public interface ProductRepository
 
     Page<Product> findByCategories_CategoryIdAndActiveTrue(
             Integer categoryId, Pageable pageable);
+
+    Page<Product> findByCategories_CategoryIdAndNameContainingIgnoreCaseAndActiveTrue(
+            Integer categoryId, String name, Pageable pageable);
+    
 }
