@@ -1,62 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Your Shopping Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your shopping cart | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
-    <h1>Shopping Cart</h1>
-    <!-- feedback messages -->
-    <div th:if="${successMessage}" class="alert alert-success" role="alert">
-        <p th:text="${successMessage}"></p>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="cart-page">
+    <p class="eyebrow">Your selection</p>
+    <h1>Shopping cart</h1>
+    <div th:if="${successMessage}" class="feedback feedback-success" role="status" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="feedback feedback-error" role="alert" th:text="${errorMessage}"></div>
+    <div class="empty-state" th:if="${#lists.isEmpty(cartItems)}">
+        <h2>Your cart is empty</h2>
+        <p>Find something that feels like you.</p>
+        <a class="button" th:href="@{/products}">Explore the collection</a>
     </div>
-    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
-        <p th:text="${errorMessage}"></p>
-    </div>
-
-    <!-- Empty Cart State -->
-    <div th:if="${#lists.isEmpty(cartItems)}">
-        <p>Your cart is empty.</p>
-        <a th:href="@{/products}">Continue Shopping</a>
-    </div>
-    <div th:unless="${#lists.isEmpty(cartItems)}">
-        <table>
-            <thead>
-            <tr>
-                <th>Product</th>
-                <th>Size</th>
-                <th>Color</th>
-                <th>Quantity</th>
-                <th>Price</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${cartItems}">
-                <td th:text="${item.productVariant.product.name}">Product Name</td>
-                <td th:text="${item.productVariant.size}">M</td>
-                <td th:text="${item.productVariant.color}">Black</td>
-                <!-- update item quantity -->
-                <td>
-                    <form method="post" th:action="@{/cart/items/{cartItemId}/quantity(cartItemId=${item.cartItemId})}">
-                        <input type="number" name="quantity" th:value="${item.quantity}" min="1" required />
-                        <button type="submit">Update</button>
+    <div class="cart-layout" th:unless="${#lists.isEmpty(cartItems)}">
+        <section aria-label="Cart items">
+            <article class="cart-item" th:each="item : ${cartItems}">
+                <a class="cart-image-link" th:href="@{/products/{id}(id=${item.productVariant.product.productId})}">
+                    <img class="cart-image" th:if="${!#strings.isEmpty(item.productVariant.product.image)}"
+                         th:src="${item.productVariant.product.image}" th:alt="${item.productVariant.product.name}"
+                         width="120" height="160">
+                    <span class="cart-image image-placeholder" th:if="${#strings.isEmpty(item.productVariant.product.image)}">No image</span>
+                </a>
+                <div class="cart-item-details">
+                    <h2><a th:href="@{/products/{id}(id=${item.productVariant.product.productId})}"
+                           th:text="${item.productVariant.product.name}">Product</a></h2>
+                    <p class="cart-variant" th:text="${item.productVariant.size} + ' / ' + ${item.productVariant.color}">M / Navy</p>
+                    <p class="cart-unit-price" th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price, 1, 2)} + ' each'">$0.00 each</p>
+                    <form class="cart-quantity" method="post"
+                          th:action="@{/cart/items/{cartItemId}/quantity(cartItemId=${item.cartItemId})}">
+                        <label th:for="|quantity-${item.cartItemId}|">Quantity</label>
+                        <input type="number" th:id="|quantity-${item.cartItemId}|" name="quantity"
+                               th:value="${item.quantity}" min="1" step="1" required>
+                        <button class="text-button" type="submit">Update</button>
                     </form>
-                </td>
-                <!-- remove item -->
-                <td>
-                    <form method="post" th:action="@{/cart/items/{cartItemId}/remove(cartItemId=${item.cartItemId})}">
-                        <button type="submit">Remove</button>
+                    <form class="remove-form" method="post"
+                          th:action="@{/cart/items/{cartItemId}/remove(cartItemId=${item.cartItemId})}">
+                        <button class="text-button" type="submit">Remove</button>
                     </form>
-                </td>
-                <td th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price, 1, 2)}">$0.00</td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="cart-summary">
-            <h3>Subtotal: <span th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</span></h3>
-            <a th:href="@{/products}">Continue Shopping</a>
-        </div>
+                </div>
+                <p class="cart-line-total" th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price * item.quantity, 1, 2)}">$0.00</p>
+            </article>
+            <a class="continue-link" th:href="@{/products}">Continue shopping</a>
+        </section>
+        <aside class="cart-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Order summary</h2>
+            <div class="summary-row"><span>Subtotal</span>
+                <strong th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</strong>
+            </div>
+            <a class="button checkout-link" th:href="@{/checkout}">Continue to checkout</a>
+            <a class="summary-shop-link" th:href="@{/products}">Keep exploring</a>
+        </aside>
     </div>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>

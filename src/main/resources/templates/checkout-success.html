@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Order confirmation</title></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order confirmation | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
 <body>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page confirmation-page">
+<p class="eyebrow">Your order</p>
 <h1>Order confirmation</h1>
-<p th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
-<div th:if="${order != null}">
+<p class="feedback feedback-error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
+<div class="confirmation-card" th:if="${order != null}">
     <p th:if="${order.orderStatus == 'PAID'}">Payment confirmed. Thank you for your order!</p>
     <p th:if="${order.orderStatus == 'PAID_STOCK_ISSUE'}" role="alert">Your payment was received, but stock changed during checkout. Please contact the shop with your order number for fulfillment or a refund. Avoid paying again for this order.</p>
     <p>Order number: <strong th:text="${order.orderId}"></strong></p>
     <p>Total: <strong th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></strong></p>
 </div>
-<a th:href="@{/products}">Continue shopping</a>
+<div class="confirmation-actions">
+<a class="button" th:href="@{/products}">Continue shopping</a>
+<a th:href="@{/orders}">My orders</a>
 <a th:href="@{/cart}">View cart</a>
+</div>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>

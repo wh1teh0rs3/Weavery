@@ -1,77 +1,76 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${product.name}">Product Details</title>
-    <style>
-        .size-option.selected {
-            background-color: black;
-            color: white;
-        }
-
-        .size-option:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.name} + ' | Weavery'">Product details | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
-<div th:if="${successMessage}" class="alert alert-success" role="alert">
-    <p th:text="${successMessage}"></p>
-</div>
-<div th:if="${errorMessage}" class="alert alert-danger" role="alert">
-    <p th:text="${errorMessage}"></p>
-</div>
-
-<div class="product-info">
-    <img th:src="@{${product.image}}" th:alt="${product.name}" />
-    <h1 th:text="${product.name}">Product Name</h1>
-    <p th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
-</div>
-
-<form th:action="@{/cart/items}" method="post">
-
-    <div class="size-selector">
-        <button type="button"
-                class="size-option"
-                th:each="variant : ${variants}"
-                th:data-variant-id="${variant.productVariantId}"
-                th:disabled="${!stockStatus[variant.productVariantId]}"
-                onclick="selectSize(this)">
-            <span th:text="${variant.size}"></span>
-            <span th:if="${!stockStatus[variant.productVariantId]}"> - Out of stock</span>
-        </button>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="product-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a th:href="@{/products}">Shop</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${product.name}" aria-current="page">Product</span>
+    </nav>
+    <div th:if="${successMessage}" class="feedback feedback-success" role="status">
+        <span th:text="${successMessage}"></span>
+        <a th:href="@{/cart}">View cart</a>
     </div>
-
-    <input type="hidden" id="selectedVariantId" name="variantId" value="" required />
-
-    <div class="quantity-selector">
-        <label for="quantity">Quantity:</label>
-        <input type="number" id="quantity" name="quantity" value="1" min="1" required />
+    <div th:if="${errorMessage}" class="feedback feedback-error" role="alert" th:text="${errorMessage}"></div>
+    <div class="product-layout">
+        <div class="product-photo">
+            <img th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                 th:src="${product.image}" th:alt="${product.name}" width="640" height="800">
+            <span th:unless="${product.image != null and !#strings.isEmpty(product.image)}"
+                  th:text="${product.name}">Product image unavailable</span>
+        </div>
+        <section class="product-details" aria-labelledby="product-name">
+            <p class="eyebrow" th:text="${product.categories.categoryName}">The collection</p>
+            <h1 id="product-name" th:text="${product.name}">Product name</h1>
+            <p class="product-price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+            <p class="product-description" th:if="${!#strings.isEmpty(product.description)}"
+               th:text="${product.description}">Product description</p>
+            <form class="purchase-form" th:action="@{/cart/items}" method="post">
+                <fieldset class="variant-picker">
+                    <legend>Choose size &amp; color</legend>
+                    <p class="selection-hint">Select an available option to add to your cart.</p>
+                    <div class="size-selector">
+                        <button type="button" class="size-option" th:each="variant : ${variants}"
+                                th:data-variant-id="${variant.productVariantId}"
+                                th:disabled="${!stockStatus[variant.productVariantId]}"
+                                aria-pressed="false" onclick="selectSize(this)">
+                            <span th:text="${variant.size} + ' / ' + ${variant.color}">M / Navy</span>
+                            <small th:if="${!stockStatus[variant.productVariantId]}">Out of stock</small>
+                        </button>
+                    </div>
+                    <p th:if="${#lists.isEmpty(variants)}" class="selection-hint">No options available yet.</p>
+                </fieldset>
+                <input type="hidden" id="selectedVariantId" name="variantId" value="" required>
+                <div class="quantity-selector">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" step="1" required>
+                </div>
+                <button class="button add-to-cart" type="submit" id="addToCartBtn" disabled>Add to Cart</button>
+            </form>
+            <a class="continue-link" th:href="@{/products}">Continue shopping</a>
+        </section>
     </div>
-
-    <button type="submit" id="addToCartBtn" disabled>
-        Add to Cart
-    </button>
-</form>
-
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 <script>
     function selectSize(button) {
-        // Remove selection from all size buttons
-        document.querySelectorAll(".size-option").forEach(btn => {
-            btn.classList.remove("selected");
+        document.querySelectorAll('.size-option').forEach(option => {
+            option.classList.remove('selected');
+            option.setAttribute('aria-pressed', 'false');
         });
-
-        // Highlight the clicked button
-        button.classList.add("selected");
-
-        // Remember the selected variant ID
-        document.getElementById("selectedVariantId").value =
-            button.dataset.variantId;
-
-        document.getElementById("addToCartBtn").disabled = false;
+        button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
+        document.getElementById('selectedVariantId').value = button.dataset.variantId;
+        document.getElementById('addToCartBtn').disabled = false;
     }
 </script>
-
 </body>
 </html>

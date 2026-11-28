@@ -1,23 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>My orders</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My orders | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page">
+<p class="eyebrow">Your account</p>
 <h1>My orders</h1>
 <nav>
     <a th:href="@{/products}">Browse products</a>
 </nav>
 
 <!-- Empty State -->
-<div th:if="${#lists.isEmpty(orders)}">
+<div class="empty-state" th:if="${#lists.isEmpty(orders)}">
     <p>You haven’t placed any orders yet</p>
+    <a class="button" th:href="@{/products}">Explore the collection</a>
 </div>
 
 <!-- Orders Table -->
-<div th:unless="${#lists.isEmpty(orders)}">
-    <table>
+<div class="table-scroll" th:unless="${#lists.isEmpty(orders)}">
+    <table class="account-table">
+        <caption class="visually-hidden">Your order history</caption>
         <thead>
         <tr>
             <th>Order number</th>
@@ -30,8 +38,8 @@
         <tbody>
         <tr th:each="order : ${orders}">
             <td th:text="${order.orderId}">1</td>
-            <td th:text="${order.orderDate}">2026-11-21</td>
-            <td th:text="${order.orderStatus}">PENDING</td>
+            <td th:text="${#temporals.format(order.orderDate, 'MMM d, yyyy')}">Nov 21, 2026</td>
+            <td><span class="status-label" th:text="${#strings.replace(order.orderStatus, '_', ' ')}">PENDING</span></td>
             <td th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
             <td>
                 <a th:href="@{/orders/{orderId}(orderId=${order.orderId})}">View details</a>
@@ -40,5 +48,7 @@
         </tbody>
     </table>
 </div>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>

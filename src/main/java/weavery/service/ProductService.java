@@ -17,6 +17,11 @@ import java.util.Optional;
 @Service
 public class ProductService {
 
+    public Page<Product> getDepartmentProducts(String department, Integer categoryId,
+                                               String name, Pageable pageable) {
+        return productRepository.findDepartmentProducts(department, categoryId, name, pageable);
+    }
+
     private final ProductRepository productRepository;
     private final ProductVariantRepository productVariantRepository;
     private final CategoriesRepository categoriesRepository;

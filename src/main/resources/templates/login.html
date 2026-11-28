@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+<link rel="stylesheet" th:href="@{/css/store.css}">
+<main class="login-page">
+    <a class="brand" th:href="@{/products}">WEAVERY</a>
+
+    <section class="login-card" aria-labelledby="login-title">
+        <p class="eyebrow">Welcome back</p>
+        <h1 id="login-title">Log in</h1>
+
+        <p class="feedback feedback-error"
+           th:if="${param.error}" role="alert">
+            Invalid email or password.
+        </p>
+
+        <div th:replace="~{fragments/login-form :: loginForm}"></div>
+    </section>
+
+    <a th:href="@{/products}">Back to shop</a>
+</main>
+</body>
+</html>

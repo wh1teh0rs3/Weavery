@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Variant details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Variant details | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-form-page">
+<p class="eyebrow" th:text="${variantId == null ? 'Add variant' : 'Edit variant'}">Variant details</p>
 
 <h1 th:text="${product.name}">Product Name</h1>
 
@@ -12,9 +17,9 @@
     <a th:href="@{/admin/products/{id}/variants(id=${product.productId})}">Back to variants</a>
 </p>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+<p class="feedback feedback-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-<form method="post"
+<form class="admin-edit-form" method="post"
       th:object="${variantForm}"
       th:action="${variantId == null}
               ? @{/admin/products/{productId}/variants/new(productId=${product.productId})}
@@ -42,7 +47,7 @@
     <div>
         <label for="quantityAvailable">Available</label>
         <input id="quantityAvailable" type="number" th:field="*{quantityAvailable}" min="0" step="1" required>
-        <span>Enter the total stock available, not the amount to add.</span>
+        <span class="selection-hint">Enter the total stock available, not the amount to add.</span>
         <p th:if="${#fields.hasErrors('quantityAvailable')}" th:errors="*{quantityAvailable}"></p>
     </div>
 
@@ -52,8 +57,13 @@
         <p th:if="${#fields.hasErrors('minimumStock')}" th:errors="*{minimumStock}"></p>
     </div>
 
-    <button type="submit">Save variant</button>
+    <div class="admin-form-actions">
+        <button class="button" type="submit">Save variant</button>
+        <a th:href="@{/admin/products/{id}/variants(id=${product.productId})}">Cancel</a>
+    </div>
 </form>
 
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
 </body>
 </html>

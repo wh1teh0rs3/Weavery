@@ -1,65 +1,69 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Products</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop the collection | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
-<h1>Products</h1>
-<form method="get" th:action="@{/products}">
-<!-- category dropdown -->
-<label for="categoryId">Category:</label>
-<select id="categoryId" name="categoryId">
-    <option value="">All categories</option>
-    <option th:each="category : ${categories}"
-            th:value="${category.categoryId}"
-            th:text="${category.categoryName}"
-            th:selected="${category.categoryId == categoryId}">
-    </option>
-</select>
-
-<!-- Search Form -->
-    <label for="searchQuery">Search products:</label>
-    <input type="text"
-           id="searchQuery"
-           name="q"
-           th:value="${q}"
-           placeholder="Search by name..." />
-    <button type="submit">Search</button>
-    <a th:href="@{/products}">Clear</a>
-</form>
-
-<!-- No Results Message -->
-<div th:if="${products.empty}">
-    <p>No products found.</p>
-</div>
-
-<!-- Product List -->
-<div th:unless="${products.empty}">
-    <ul>
-        <li th:each="product : ${products.content}">
-            <!-- Product name links to /products/{id} -->
-            <a th:href="@{/products/{id}(id=${product.productId})}"
-               th:text="${product.name}">Product Name</a>
-            <span th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</span>
-        </li>
-    </ul>
-</div>
-
-<!--pagination -->
-<nav th:if="${products.totalPages > 0}">
-    <a th:if="${products.hasPrevious()}"
-       th:href="@{/products(q=${q}, categoryId=${categoryId}, page=${products.number - 1})}">
-        Previous
-    </a>
-
-    <span th:text="|Page ${products.number + 1} of ${products.totalPages}|"></span>
-
-    <a th:if="${products.hasNext()}"
-       th:href="@{/products(q=${q}, categoryId=${categoryId}, page=${products.number + 1})}">
-        Next
-    </a>
-</nav>
-
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main>
+    <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">The Weavery collection</p>
+        <h1 id="hero-title">Everyday style. Your way.</h1>
+        <p>Find your next favorite, from easy layers to everyday essentials.</p>
+        <a class="button" href="#collection">Shop collection</a>
+    </section>
+    <section id="collection" class="catalog" aria-labelledby="collection-title">
+        <div class="catalog-heading">
+            <h2 id="collection-title" th:text="${department == '' ? 'The collection' : department}">The collection</h2>
+            <p class="result-count" th:text="|${products.totalElements} products found|">Products found</p>
+        </div>
+        <form class="filter-bar" method="get" th:action="@{/products}">
+            <input type="hidden" name="department" th:value="${department}">
+            <div class="filter-field">
+                <label for="categoryId">Category</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">All categories</option>
+                    <option th:each="category : ${categories}" th:value="${category.categoryId}"
+                            th:text="${category.categoryName}" th:selected="${category.categoryId == categoryId}"></option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="searchQuery">Search products</label>
+                <input type="search" id="searchQuery" name="q" th:value="${q}" placeholder="Search by name…">
+            </div>
+            <button type="submit">Search</button>
+            <a class="clear-link" th:href="@{/products(department=${department})}">Clear</a>
+        </form>
+        <div class="empty-state" th:if="${products.empty}">
+            <h3>No products found</h3>
+            <p>Try another search or choose a different category.</p>
+        </div>
+        <ul class="product-grid" th:unless="${products.empty}">
+            <li class="product-card" th:each="product : ${products.content}">
+                <a th:href="@{/products/{id}(id=${product.productId})}">
+                    <img class="product-image" th:if="${product.image != null and !#strings.isEmpty(product.image)}"
+                         th:src="${product.image}" th:alt="${product.name}" loading="lazy" width="360" height="480">
+                    <div class="product-image image-placeholder" th:unless="${product.image != null and !#strings.isEmpty(product.image)}">
+                        <span th:text="${product.name}">Product</span>
+                    </div>
+                    <h3 th:text="${product.name}">Product name</h3>
+                </a>
+                <p th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+            </li>
+        </ul>
+        <nav class="pagination" th:if="${products.totalPages > 0}" aria-label="Product pages">
+            <a th:if="${products.hasPrevious()}"
+               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, page=${products.number - 1})}">Previous</a>
+            <span th:text="|Page ${products.number + 1} of ${products.totalPages}|"></span>
+            <a th:if="${products.hasNext()}"
+               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, page=${products.number + 1})}">Next</a>
+        </nav>
+    </section>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>

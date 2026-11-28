@@ -1,16 +1,21 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Admin dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin dashboard | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-page">
+<p class="eyebrow">Store management</p>
 
 <h1>Admin dashboard</h1>
 
 <p><a th:href="@{/products}" href="/products">Back to shop</a></p>
 
-<form method="get" th:action="@{/admin}" action="/admin">
+<form class="filter-bar admin-period" method="get" th:action="@{/admin}" action="/admin">
     <label for="period">Period:</label>
     <select id="period" name="period">
         <option value="all" th:selected="${period == 'all'}">All time</option>
@@ -23,27 +28,34 @@
     <button type="submit">Apply</button>
 </form>
 
-<div>
+<div class="kpi-grid">
+<div class="kpi-card">
     <h2>Total revenue</h2>
     <p th:text="'$' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">$0.00</p>
 </div>
 
-<div>
+<div class="kpi-card">
     <h2>Total paid orders</h2>
     <p th:text="${totalOrders}">0</p>
 </div>
 
-<div>
+<div class="kpi-card">
     <h2>Low stock alerts</h2>
     <p th:text="${lowStockCount}">0</p>
 </div>
 
-<div>
-    <a th:href="@{/admin/products}" href="/admin/products">Manage products</a>
+<div class="kpi-card kpi-management">
+    <h2>Product management</h2>
+    <p class="kpi-description">Manage your catalog and inventory.</p>
+    <a th:href="@{/admin/products}" href="/admin/products">Manage products →</a>
+</div>
 </div>
 
 <h2>Low stock items</h2>
-<table>
+<p class="selection-hint">Active variants at or below their minimum stock level.</p>
+<div class="table-scroll">
+<table class="account-table">
+    <caption class="visually-hidden">Low stock inventory</caption>
     <thead>
     <tr>
         <th>Product</th>
@@ -63,8 +75,11 @@
     </tr>
     </tbody>
 </table>
+</div>
 
 <p th:if="${#lists.isEmpty(lowStockItems)}">No low stock items.</p>
 
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
 </body>
 </html>

@@ -2,22 +2,32 @@
 <html lang="en" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page checkout-page">
+<p class="eyebrow">One step closer</p>
 <h1>Checkout</h1>
 <a th:href="@{/cart}">Back to Cart</a>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+<p class="feedback feedback-error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></p>
 
 <!-- Shipping Address Form -->
-<h2>Shipping Address</h2>
-<form method="post" th:action="@{/checkout}" th:object="${checkoutForm}">
+<div class="checkout-layout">
+<section class="shipping-section" aria-labelledby="shipping-title">
+<h2 id="shipping-title">Shipping address</h2>
+<p class="selection-hint">Enter your delivery details, then continue to Stripe for payment.</p>
+<form class="shipping-form" method="post" th:action="@{/checkout}" th:object="${checkoutForm}">
     <div>
         <label for="addressLine1">Address line 1</label>
         <input id="addressLine1"
                type="text"
                th:field="*{addressLine1}"
+               autocomplete="address-line1"
                maxlength="255"
                required />
         <p th:if="${#fields.hasErrors('addressLine1')}"
@@ -29,6 +39,7 @@
         <input id="addressLine2"
                type="text"
                th:field="*{addressLine2}"
+               autocomplete="address-line2"
                maxlength="255" />
         <p th:if="${#fields.hasErrors('addressLine2')}"
            th:errors="*{addressLine2}"></p>
@@ -39,6 +50,7 @@
         <input id="city"
                type="text"
                th:field="*{city}"
+               autocomplete="address-level2"
                maxlength="100"
                required />
         <p th:if="${#fields.hasErrors('city')}"
@@ -50,6 +62,7 @@
         <input id="state"
                type="text"
                th:field="*{state}"
+               autocomplete="address-level1"
                maxlength="100"
                required />
         <p th:if="${#fields.hasErrors('state')}"
@@ -61,6 +74,7 @@
         <input id="postalCode"
                type="text"
                th:field="*{postalCode}"
+               autocomplete="postal-code"
                maxlength="20"
                required />
         <p th:if="${#fields.hasErrors('postalCode')}"
@@ -72,40 +86,36 @@
         <input id="country"
                type="text"
                th:field="*{country}"
+               autocomplete="country-name"
                maxlength="100"
                required />
         <p th:if="${#fields.hasErrors('country')}"
            th:errors="*{country}"></p>
     </div>
 
-    <button type="submit">Continue to payment</button>
+    <button class="button" type="submit">Continue to payment</button>
+    <p class="selection-hint">You’ll enter your payment details on Stripe’s hosted checkout.</p>
 </form>
+</section>
 
 <!-- Order Summary Section -->
-<h2>Order Summary</h2>
-<table>
-    <thead>
-    <tr>
-        <th>Product</th>
-        <th>Size</th>
-        <th>Color</th>
-        <th>Quantity</th>
-        <th>Price</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="item : ${cartItems}">
-        <td th:text="${item.productVariant.product.name}">Product Name</td>
-        <td th:text="${item.productVariant.size}">M</td>
-        <td th:text="${item.productVariant.color}">Black</td>
-        <td th:text="${item.quantity}">1</td>
-        <td th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price, 1, 2)}">$0.00</td>
-    </tr>
-    </tbody>
-</table>
-
-<div th:if="${subtotal != null}">
-    <h3>Subtotal: <span th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</span></h3>
+<aside class="cart-summary checkout-summary" aria-labelledby="checkout-summary-title">
+<h2 id="checkout-summary-title">Order summary</h2>
+<div class="checkout-item" th:each="item : ${cartItems}">
+    <div>
+        <h3 th:text="${item.productVariant.product.name}">Product</h3>
+        <p class="cart-variant" th:text="${item.productVariant.size} + ' / ' + ${item.productVariant.color}"></p>
+        <p class="cart-variant" th:text="|Quantity: ${item.quantity}|"></p>
+    </div>
+    <span th:text="'$' + ${#numbers.formatDecimal(item.productVariant.product.price * item.quantity, 1, 2)}">$0.00</span>
 </div>
+<div class="summary-row" th:if="${subtotal != null}">
+    <span>Subtotal</span><strong th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</strong>
+</div>
+<a class="summary-shop-link" th:href="@{/cart}">Edit cart</a>
+</aside>
+</div>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>

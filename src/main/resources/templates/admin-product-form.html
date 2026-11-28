@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Product details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product details | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
-<h1>Product details</h1>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-form-page">
+<p class="eyebrow">Store management</p>
+<h1 th:text="${productId == null ? 'Add product' : 'Edit product'}">Product details</h1>
 
 <p><a th:href="@{/admin/products}" href="/admin/products">Back to products</a></p>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+<p class="feedback feedback-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-<p>Deleting a product removes it from the shop and saves past orders.</p>
+<p class="selection-hint">Set the product details below. Sizes, colors, and stock are managed through Variants / inventory.</p>
 
-<form method="post"
+<form class="admin-edit-form" method="post"
       th:object="${productForm}"
       th:action="${productId == null} ? @{/admin/products/new} : @{/admin/products/{id}/edit(id=${productId})}">
 
@@ -25,7 +30,7 @@
 
     <div>
         <label for="description">Description</label>
-        <textarea id="description" th:field="*{description}"></textarea>
+        <textarea id="description" th:field="*{description}" rows="4"></textarea>
         <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
     </div>
 
@@ -41,7 +46,7 @@
         <p th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></p>
     </div>
 
-    <div>
+    <div class="admin-checkbox">
         <label for="active">Active</label>
         <input id="active" type="checkbox" th:field="*{active}">
         <p th:if="${#fields.hasErrors('active')}" th:errors="*{active}"></p>
@@ -59,8 +64,13 @@
         <p th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></p>
     </div>
 
-    <button type="submit">Save product</button>
+    <div class="admin-form-actions">
+        <button class="button" type="submit">Save product</button>
+        <a th:href="@{/admin/products}">Cancel</a>
+    </div>
 </form>
 
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
 </body>
 </html>

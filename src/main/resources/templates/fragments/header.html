@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="site-header">
+    <a class="brand" th:href="@{/products}">WEAVERY</a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+        <a th:href="@{/products}">Shop</a>
+        <a th:href="@{/products(department='Women')}">Women</a>
+        <a th:href="@{/products(department='Men')}">Men</a>
+
+        <a th:if="${signedIn}" th:href="@{/orders}">My orders</a>
+
+        <a th:if="${signedIn}" th:href="@{/cart}">
+            Cart
+            <span class="cart-badge"
+                  th:text="${cartCount}"
+                  aria-label="Distinct items in cart">0</span>
+        </a>
+
+        <a th:if="${isAdmin == true}" th:href="@{/admin}">Admin</a>
+
+        <a th:unless="${signedIn}" th:href="@{/login}">Log in</a>
+
+        <form th:if="${signedIn}" method="post" th:action="@{/logout}">
+            <button class="text-button" type="submit">Sign out</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

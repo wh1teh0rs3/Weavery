@@ -1,21 +1,30 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Manage products</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage products | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-page">
+<p class="eyebrow">Store management</p>
 
 <h1>Manage products</h1>
 
-<p><a th:href="@{/admin}" href="/admin">Back to dashboard</a></p>
-<p><a th:href="@{/admin/products/new}" href="/admin/products/new">Add product</a></p>
+<div class="admin-toolbar">
+    <a th:href="@{/admin}" href="/admin">Back to dashboard</a>
+    <a class="button" th:href="@{/admin/products/new}" href="/admin/products/new">Add product</a>
+</div>
 
 <p th:if="${#lists.isEmpty(products)}">No products found.</p>
 
-<p>Deleting a product removes it from the shop while preserving past orders.</p>
+<p class="selection-hint">Deleting a product removes it from the shop while preserving past orders.</p>
 
-<table>
+<div class="table-scroll">
+<table class="account-table admin-product-table">
+    <caption class="visually-hidden">Product catalog management</caption>
     <thead>
     <tr>
         <th>ID</th>
@@ -30,18 +39,21 @@
         <td th:text="${product.productId}"></td>
         <td th:text="${product.name}"></td>
         <td th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}"></td>
-        <td th:text="${product.active}"></td>
-        <td>
+        <td><span class="status-label" th:text="${product.active ? 'Active' : 'Inactive'}"></span></td>
+        <td><div class="admin-actions">
             <a th:href="@{/admin/products/{id}/edit(id=${product.productId})}">Edit</a>
             <a th:href="@{/admin/products/{id}/variants(id=${product.productId})}">Variants / inventory</a>
             <form method="post"
                   th:action="@{/admin/products/{id}/delete(id=${product.productId})}">
-                <button type="submit">Delete</button>
+                <button class="text-button delete-button" type="submit">Delete</button>
             </form>
-        </td>
+        </div></td>
     </tr>
     </tbody>
 </table>
+</div>
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
 
 </body>
 </html>

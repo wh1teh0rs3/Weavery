@@ -19,4 +19,6 @@ public interface CartItemsRepository extends JpaRepository<CartItems, Integer> {
 
     Optional<CartItems>findByCartAndCartItemId(Cart cart, Integer cartItemId);
 
+    long countByCart_Customer_Email(String email);
+
 }

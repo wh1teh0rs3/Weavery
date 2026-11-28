@@ -1,20 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create account | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
-<h1>Create account</h1>
+<main class="login-page register-page">
+<a class="brand" th:href="@{/products}">WEAVERY</a>
+<section class="login-card" aria-labelledby="register-title">
+<p class="eyebrow">Make yourself at home</p>
+<h1 id="register-title">Create account</h1>
 
 <!-- Error Message -->
-<p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+<p class="feedback feedback-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
 <!-- Registration Form -->
-<form method="post" th:action="@{/register}" th:object="${registrationForm}">
+<form class="login-form registration-form" method="post" th:action="@{/register}" th:object="${registrationForm}">
     <div>
         <label for="firstName">First name</label>
         <input id="firstName"
+               autocomplete="given-name"
                type="text"
                th:field="*{firstName}"
                maxlength="100"
@@ -26,6 +33,7 @@
     <div>
         <label for="lastName">Last name</label>
         <input id="lastName"
+               autocomplete="family-name"
                type="text"
                th:field="*{lastName}"
                maxlength="100"
@@ -37,6 +45,7 @@
     <div>
         <label for="email">Email</label>
         <input id="email"
+               autocomplete="username"
                type="email"
                th:field="*{email}"
                maxlength="255"
@@ -48,6 +57,7 @@
     <div>
         <label for="password">Password</label>
         <input id="password"
+               autocomplete="new-password"
                type="password"
                th:field="*{password}"
                minlength="8"
@@ -60,6 +70,7 @@
     <div>
         <label for="confirmPassword">Confirm password</label>
         <input id="confirmPassword"
+               autocomplete="new-password"
                type="password"
                th:field="*{confirmPassword}"
                required />
@@ -67,9 +78,12 @@
            th:errors="*{confirmPassword}"></p>
     </div>
 
-    <button type="submit">Create account</button>
+    <button class="button" type="submit">Create account</button>
 </form>
 
 <p>Already have an account? <a th:href="@{/login}">Sign in</a></p>
+</section>
+<a th:href="@{/products}">Back to shop</a>
+</main>
 </body>
 </html>

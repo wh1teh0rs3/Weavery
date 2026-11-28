@@ -3,6 +3,7 @@ package weavery.controller;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
@@ -34,17 +35,28 @@ public class ProductController {
         this.inventoryService = inventoryService;
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/products";
+    }
+
     @GetMapping("/products")
-    public String showProducts(Model model,
+    public String showProducts(Model model, Authentication authentication,
                                @RequestParam(defaultValue = "") String q,
                                @RequestParam(required = false) Integer categoryId,
+                               @RequestParam(defaultValue = "") String department,
                                @RequestParam(defaultValue = "0") int page){
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0), 20, Sort.by("productId").ascending());
         q = q.trim();
         Page<Product> products;
 
-        if (categoryId == null) {
+        if (!department.isEmpty() && !department.equals("Men") && !department.equals("Women")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid department");
+        }
+        if (!department.isEmpty()) {
+            products = productService.getDepartmentProducts(department, categoryId, q, pageable);
+        } else if (categoryId == null) {
             if (q.isBlank()) {
                 products = productService.getActiveProducts(pageable);
             } else {
@@ -60,14 +72,17 @@ public class ProductController {
 
         model.addAttribute("products", products);
         model.addAttribute("q", q);
-        model.addAttribute("categories", productService.getCategories());
+        model.addAttribute("categories", productService.getCategories().stream()
+                .filter(category -> department.isEmpty()
+                        || category.getCategoryName().startsWith(department + " - ")).toList());
+        model.addAttribute("department", department);
         model.addAttribute("categoryId", categoryId);
 
         return "products";
     }
 
     @GetMapping("/products/{id}")
-    public String showProductDetail(@PathVariable Integer id, Model model) {
+    public String showProductDetail(@PathVariable Integer id, Model model, Authentication authentication) {
 
         Optional<Product> product = productService.getProductById(id);
 

@@ -18,12 +18,21 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http.authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/register", "/error").permitAll()
+                .requestMatchers(
+                        "/" ,"/products", "/products/**",
+                        "/register", "/error",
+                        "/css/**", "/images/**"
+                ).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated());
 
-        http.formLogin(form -> form.permitAll());
-        http.logout(logout -> logout.permitAll());
+        http.formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/products", false)
+                .permitAll());
+        http.logout(logout -> logout
+                .logoutSuccessUrl("/products")
+                .permitAll());
 
         return http.build();
     }

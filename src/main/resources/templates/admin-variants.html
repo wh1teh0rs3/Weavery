@@ -1,19 +1,28 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Manage variants</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage variants | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-page">
+<p class="eyebrow">Variants &amp; inventory</p>
 
 <h1 th:text="${product.name}">Product Name</h1>
 
-<p><a th:href="@{/admin/products}" href="/admin/products">Back to products</a></p>
-<p><a th:href="@{/admin/products/{id}/variants/new(id=${product.productId})}">Add variant</a></p>
+<div class="admin-toolbar">
+    <a th:href="@{/admin/products}" href="/admin/products">Back to products</a>
+    <a class="button" th:href="@{/admin/products/{id}/variants/new(id=${product.productId})}">Add variant</a>
+</div>
 
 <p th:if="${#lists.isEmpty(inventoryItems)}">No variants found for this product.</p>
 
-<table>
+<div class="table-scroll">
+<table class="account-table">
+    <caption class="visually-hidden">Product variants and inventory levels</caption>
     <thead>
     <tr>
         <th>Size</th>
@@ -39,6 +48,9 @@
     </tr>
     </tbody>
 </table>
+</div>
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
 
 </body>
 </html>

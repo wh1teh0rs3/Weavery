@@ -1,26 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Order Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order details | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
 </head>
 <body>
+<p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page">
+<p class="eyebrow">Your account</p>
 <h1>Order Details</h1>
 <nav>
     <a th:href="@{/orders}">Back to my orders</a>
 </nav>
 
 <!-- Order Summary -->
-<div class="order-summary">
+<div class="order-overview">
     <p><strong>Order Number:</strong> <span th:text="${order.orderId}">3</span></p>
-    <p><strong>Date:</strong> <span th:text="${order.orderDate}">2026-11-21</span></p>
-    <p><strong>Status:</strong> <span th:text="${order.orderStatus}">PAID</span></p>
+    <p><strong>Date:</strong> <span th:text="${#temporals.format(order.orderDate, 'MMM d, yyyy')}">Nov 21, 2026</span></p>
+    <p><strong>Status:</strong> <span class="status-label" th:text="${#strings.replace(order.orderStatus, '_', ' ')}">PAID</span></p>
     <p><strong>Total:</strong> <span th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</span></p>
 </div>
 
 <!-- Items Table -->
 <h2>Items</h2>
-<table>
+<div class="table-scroll">
+<table class="account-table">
+    <caption class="visually-hidden">Items purchased in this order</caption>
     <thead>
     <tr>
         <th>Product</th>
@@ -40,5 +48,9 @@
     </tr>
     </tbody>
 </table>
+</div>
+<a class="continue-link" th:href="@{/products}">Continue shopping</a>
+</main>
+<footer class="site-footer">WEAVERY · Everyday style. Your way.</footer>
 </body>
 </html>
