@@ -18,6 +18,7 @@ import weavery.service.ProductService;
 
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,38 +46,60 @@ public class ProductController {
                                @RequestParam(defaultValue = "") String q,
                                @RequestParam(required = false) Integer categoryId,
                                @RequestParam(defaultValue = "") String department,
-                               @RequestParam(defaultValue = "0") int page){
-        Pageable pageable = PageRequest.of(
-                Math.max(page, 0), 20, Sort.by("productId").ascending());
-        q = q.trim();
-        Page<Product> products;
+                               @RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "") String size,
+                               @RequestParam(defaultValue = "") String color,
+                               @RequestParam(required = false) BigDecimal minPrice,
+                               @RequestParam(required = false) BigDecimal maxPrice,
+                               @RequestParam(defaultValue = "false") boolean inStock,
+                               @RequestParam(defaultValue = "default") String sort){
+        Sort ordering = switch (sort) {
+            case "default" -> Sort.by("productId").ascending();
+            case "priceAsc" -> Sort.by("price").ascending()
+                    .and(Sort.by("productId").ascending());
+            case "priceDesc" -> Sort.by("price").descending()
+                    .and(Sort.by("productId").ascending());
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid sort");
+        };
 
-        if (!department.isEmpty() && !department.equals("Men") && !department.equals("Women")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid department");
+        Pageable pageable = PageRequest.of(Math.max(page, 0), 20, ordering);
+        q = q.trim();
+        size = size.trim();
+        color = color.trim();
+
+        if ((minPrice != null && minPrice.signum() < 0)
+                || (maxPrice != null && maxPrice.signum() < 0)
+                || (minPrice != null && maxPrice != null
+                && minPrice.compareTo(maxPrice) > 0)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid price range");
         }
-        if (!department.isEmpty()) {
-            products = productService.getDepartmentProducts(department, categoryId, q, pageable);
-        } else if (categoryId == null) {
-            if (q.isBlank()) {
-                products = productService.getActiveProducts(pageable);
-            } else {
-                products = productService.searchProducts(q, pageable);
-            }
-        } else {
-            if (q.isBlank()) {
-                products = productService.getProductsByCategory(categoryId, pageable);
-            } else {
-                products = productService.searchProductsByCategory(categoryId, q, pageable);
-            }
+
+        if (!department.isEmpty()
+                && !department.equals("Men")
+                && !department.equals("Women")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid department");
         }
+
+        Page<Product> products = productService.filterProducts(
+                q, department, categoryId, size, color,
+                minPrice, maxPrice, inStock, pageable);
 
         model.addAttribute("products", products);
         model.addAttribute("q", q);
-        model.addAttribute("categories", productService.getCategories().stream()
-                .filter(category -> department.isEmpty()
-                        || category.getCategoryName().startsWith(department + " - ")).toList());
+        model.addAttribute("categories", productService.getCategories());
         model.addAttribute("department", department);
         model.addAttribute("categoryId", categoryId);
+        model.addAttribute("sizes", productService.getAvailableSizes());
+        model.addAttribute("colors", productService.getAvailableColors());
+        model.addAttribute("size", size);
+        model.addAttribute("color", color);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("inStock", inStock);
+        model.addAttribute("sort", sort);
 
         return "products";
     }

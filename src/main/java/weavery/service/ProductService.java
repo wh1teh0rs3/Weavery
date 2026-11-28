@@ -11,6 +11,7 @@ import weavery.repository.CategoriesRepository;
 import weavery.repository.ProductRepository;
 import weavery.repository.ProductVariantRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,5 +72,21 @@ public class ProductService {
         return productRepository
                 .findByCategories_CategoryIdAndNameContainingIgnoreCaseAndActiveTrue(
                         categoryId, name, pageable);
+    }
+
+    public Page<Product> filterProducts(String q, String department,Integer categoryId,
+                                        String size, String color,
+                                        BigDecimal minPrice, BigDecimal maxPrice,
+                                        boolean inStock, Pageable pageable){
+        return productRepository.filterProducts(q, department, categoryId, size,
+                color, minPrice, maxPrice, inStock, pageable);
+    }
+
+    public List<String> getAvailableSizes(){
+        return productVariantRepository.findAvailableSizes();
+    }
+
+    public List<String> getAvailableColors(){
+        return productVariantRepository.findAvailableColors();
     }
 }

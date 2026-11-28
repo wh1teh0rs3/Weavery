@@ -2,8 +2,8 @@ package weavery.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import weavery.model.Product;
 import weavery.model.ProductVariant;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -16,5 +16,19 @@ public interface ProductVariantRepository
     boolean existsBySku(String sku);
 
     boolean existsBySkuAndProductVariantIdNot(String sku, Integer variantId);
+
+    @Query("""
+    SELECT DISTINCT v.size FROM ProductVariant v
+    WHERE v.product.active = true
+    ORDER BY v.size
+    """)
+    List<String> findAvailableSizes();
+
+    @Query("""
+    SELECT DISTINCT v.color FROM ProductVariant v
+    WHERE v.product.active = true
+    ORDER BY v.color
+    """)
+    List<String> findAvailableColors();
 
 }

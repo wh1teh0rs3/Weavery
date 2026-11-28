@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shop the collection | Weavery</title>
     <link rel="stylesheet" th:href="@{/css/store.css}">
+    <!-- HTMX -->
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous" defer></script>
 </head>
 <body>
 <p class="announcement">EVERYDAY STYLE, THOUGHTFULLY SELECTED</p>
@@ -16,13 +20,34 @@
         <p>Find your next favorite, from easy layers to everyday essentials.</p>
         <a class="button" href="#collection">Shop collection</a>
     </section>
-    <section id="collection" class="catalog" aria-labelledby="collection-title">
+    <section id="collection"
+             class="catalog"
+             aria-labelledby="collection-title"
+             hx-target="#collection"
+             hx-select="#collection"
+             hx-swap="outerHTML"
+             hx-push-url="true">
         <div class="catalog-heading">
             <h2 id="collection-title" th:text="${department == '' ? 'The collection' : department}">The collection</h2>
             <p class="result-count" th:text="|${products.totalElements} products found|">Products found</p>
         </div>
-        <form class="filter-bar" method="get" th:action="@{/products}">
-            <input type="hidden" name="department" th:value="${department}">
+        <div class="catalog-controls">
+            <details class="filter-panel"
+                     th:open="${param.department != null or param.categoryId != null
+                 or param.size != null or param.color != null
+                 or param.minPrice != null or param.maxPrice != null
+                 or param.inStock != null}">
+        <summary>Filters</summary>
+        <form hx-boost="true" id="catalog-filter-form" class="filter-bar catalog-filters" method="get" th:action="@{/products}">
+            <input type="hidden" name="q" th:value="${q}">
+            <div class="filter-field">
+                <label for="department">Department</label>
+                <select id="department" name="department">
+                    <option value="" th:selected="${department == ''}">All departments</option>
+                    <option value="Women" th:selected="${department == 'Women'}">Women</option>
+                    <option value="Men" th:selected="${department == 'Men'}">Men</option>
+                </select>
+            </div>
             <div class="filter-field">
                 <label for="categoryId">Category</label>
                 <select id="categoryId" name="categoryId">
@@ -32,12 +57,56 @@
                 </select>
             </div>
             <div class="filter-field">
-                <label for="searchQuery">Search products</label>
-                <input type="search" id="searchQuery" name="q" th:value="${q}" placeholder="Search by name…">
+                <label for="size">Size</label>
+                <select id="size" name="size">
+                    <option value="">All sizes</option>
+                    <option th:each="option : ${sizes}" th:value="${option}" th:text="${option}"
+                            th:selected="${option == size}"></option>
+                </select>
             </div>
-            <button type="submit">Search</button>
-            <a class="clear-link" th:href="@{/products(department=${department})}">Clear</a>
+            <div class="filter-field">
+                <label for="color">Color</label>
+                <select id="color" name="color">
+                    <option value="">All colors</option>
+                    <option th:each="option : ${colors}" th:value="${option}" th:text="${option}"
+                            th:selected="${option == color}"></option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="minPrice">Minimum price ($)</label>
+                <input id="minPrice" type="number" name="minPrice" min="0" step="0.01" th:value="${minPrice}">
+            </div>
+            <div class="filter-field">
+                <label for="maxPrice">Maximum price ($)</label>
+                <input id="maxPrice" type="number" name="maxPrice" min="0" step="0.01" th:value="${maxPrice}">
+            </div>
+            <div class="filter-actions">
+                <label class="stock-filter"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}"> In stock only</label>
+                <button type="submit">Apply filters</button>
+                <a class="clear-link" th:href="@{/products}">Clear filters</a>
+            </div>
         </form>
+        <nav hx-boost="true" class="price-presets" aria-label="Quick price ranges">
+            <span>Quick price ranges:</span>
+            <a th:href="@{/products(q=${q}, department=${department}, categoryId=${categoryId}, size=${size}, color=${color}, inStock=${inStock}, sort=${sort}, minPrice=0, maxPrice=24.99)}">Under $25</a>
+            <a th:href="@{/products(q=${q}, department=${department}, categoryId=${categoryId}, size=${size}, color=${color}, inStock=${inStock}, sort=${sort}, minPrice=25, maxPrice=49.99)}">$25–$49.99</a>
+            <a th:href="@{/products(q=${q}, department=${department}, categoryId=${categoryId}, size=${size}, color=${color}, inStock=${inStock}, sort=${sort}, minPrice=50, maxPrice=99.99)}">$50–$99.99</a>
+            <a th:href="@{/products(q=${q}, department=${department}, categoryId=${categoryId}, size=${size}, color=${color}, inStock=${inStock}, sort=${sort}, minPrice=100)}">$100+</a>
+        </nav>
+        </details>
+        <div class="catalog-sort">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort" form="catalog-filter-form"
+                    onchange="this.form.requestSubmit()">
+                <option value="default" th:selected="${sort == 'default'}">Default</option>
+                <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Price: low to high</option>
+                <option value="priceDesc" th:selected="${sort == 'priceDesc'}">Price: high to low</option>
+            </select>
+            <noscript>
+                <button type="submit" form="catalog-filter-form">Apply sort</button>
+            </noscript>
+        </div>
+        </div>
         <div class="empty-state" th:if="${products.empty}">
             <h3>No products found</h3>
             <p>Try another search or choose a different category.</p>
@@ -55,12 +124,12 @@
                 <p th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
             </li>
         </ul>
-        <nav class="pagination" th:if="${products.totalPages > 0}" aria-label="Product pages">
+        <nav hx-boost="true" class="pagination" th:if="${products.totalPages > 0}" aria-label="Product pages">
             <a th:if="${products.hasPrevious()}"
-               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, page=${products.number - 1})}">Previous</a>
+               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, size=${size}, color=${color}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort}, page=${products.number - 1})}">Previous</a>
             <span th:text="|Page ${products.number + 1} of ${products.totalPages}|"></span>
             <a th:if="${products.hasNext()}"
-               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, page=${products.number + 1})}">Next</a>
+               th:href="@{/products(q=${q}, categoryId=${categoryId}, department=${department}, size=${size}, color=${color}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort}, page=${products.number + 1})}">Next</a>
         </nav>
     </section>
 </main>
