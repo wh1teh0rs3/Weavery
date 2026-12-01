@@ -33,7 +33,7 @@
         </div>
         <div class="catalog-controls">
             <details class="filter-panel"
-                     th:open="${param.department != null or param.categoryId != null
+                     th:open="${param.q != null or param.department != null or param.categoryId != null
                  or param.size != null or param.color != null
                  or param.minPrice != null or param.maxPrice != null
                  or param.inStock != null}">
