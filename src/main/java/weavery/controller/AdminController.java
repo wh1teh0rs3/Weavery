@@ -15,6 +15,19 @@ import weavery.model.ProductVariant;
 import weavery.model.WarehouseInventory;
 import weavery.service.AdminService;
 
+//report
+import org.openpdf.text.Document;
+import org.openpdf.text.Paragraph;
+import org.openpdf.text.pdf.PdfPTable;
+import org.openpdf.text.pdf.PdfWriter;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+import java.io.ByteArrayOutputStream;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -226,6 +239,79 @@ public class AdminController {
         }
 
         return "redirect:/admin/products/" + productId + "/variants";
+    }
+    //report
+    @GetMapping("/admin/reports/inventory")
+    public String showInventoryReport(Model model) {
+        model.addAttribute("inventoryItems", adminService.getInventoryReport());
+        model.addAttribute("generatedAt", java.time.LocalDateTime.now());
+        return "admin-inventory-report";
+    }
+
+    @GetMapping(
+            value = "/admin/reports/inventory/pdf",
+            produces = MediaType.APPLICATION_PDF_VALUE
+    )
+    public ResponseEntity<byte[]> downloadLowStockReport() {
+        List<WarehouseInventory> inventoryItems =
+                adminService.getInventoryReport();
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        Document document = new Document();
+
+        PdfWriter.getInstance(document, output);
+        document.open();
+
+        document.add(new Paragraph("Weavery Low Stock Report"));
+
+        String generatedAt = ZonedDateTime.now().format(
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"));
+
+        document.add(new Paragraph("Generated on: " + generatedAt));
+        document.add(new Paragraph(
+                "Active product variants at or below their minimum stock."));
+        document.add(new Paragraph(
+                "Total low-stock variants: " + inventoryItems.size()));
+
+        PdfPTable table = new PdfPTable(5);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{3, 1, 2, 1, 1});
+        table.setSpacingBefore(16);
+
+        table.addCell("Product");
+        table.addCell("Size");
+        table.addCell("Color");
+        table.addCell("Available");
+        table.addCell("Minimum");
+        table.setHeaderRows(1);
+
+        for (WarehouseInventory inventory : inventoryItems) {
+            ProductVariant variant = inventory.getProductVariant();
+
+            table.addCell(variant.getProduct().getName());
+            table.addCell(variant.getSize());
+            table.addCell(variant.getColor());
+            table.addCell(String.valueOf(inventory.getQuantityAvailable()));
+            table.addCell(String.valueOf(inventory.getMinimumStock()));
+        }
+
+        if (inventoryItems.isEmpty()) {
+            org.openpdf.text.pdf.PdfPCell emptyCell =
+                    new org.openpdf.text.pdf.PdfPCell(
+                            new org.openpdf.text.Phrase("No low-stock items found."));
+            emptyCell.setColspan(5);
+            table.addCell(emptyCell);
+        }
+
+        document.add(table);
+        document.close();
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"weavery-low-stock-report.pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(output.toByteArray());
     }
 
 }

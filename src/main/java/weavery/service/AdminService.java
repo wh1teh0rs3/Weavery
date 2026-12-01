@@ -187,5 +187,10 @@ public class AdminService {
         productVariantRepository.save(variant);
         warehouseInventoryRepository.save(inventory);
     }
+    //report
+    public List<WarehouseInventory> getInventoryReport() {
+        return warehouseInventoryRepository.findLowStockItems();
+    }
+    
 }
 

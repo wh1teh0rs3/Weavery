@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Low Stock Report | Weavery</title>
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<main class="account-page admin-page">
+    <p class="eyebrow">Store management · Reports</p>
+    <h1>Low Stock Report</h1>
+
+    <div class="admin-toolbar">
+        <a th:href="@{/admin}">Back to dashboard</a>
+        <a th:href="@{/admin/reports/inventory}">Refresh report</a>
+        <a class="button" th:href="@{/admin/reports/inventory/pdf}">Download PDF</a>
+    </div>
+
+    <p>Generated on:
+        <time th:datetime="${generatedAt}"
+              th:text="${#temporals.format(generatedAt, 'MMMM d, yyyy HH:mm:ss')}"></time>
+        (server time)
+    </p>
+    <p class="selection-hint">Active product variants at or below their minimum stock level. Download the PDF to save or print the report.</p>
+    <p th:text="|Total low-stock variants: ${#lists.size(inventoryItems)}|">Total low-stock variants: 0</p>
+
+    <div class="table-scroll">
+        <table class="account-table">
+            <caption class="visually-hidden">Low-stock product variants and minimum stock levels</caption>
+            <thead>
+            <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Size</th>
+                <th scope="col">Color</th>
+                <th scope="col">Available</th>
+                <th scope="col">Minimum</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="inventory : ${inventoryItems}">
+                <td th:text="${inventory.productVariant.product.name}"></td>
+                <td th:text="${inventory.productVariant.size}"></td>
+                <td th:text="${inventory.productVariant.color}"></td>
+                <td th:text="${inventory.quantityAvailable}"></td>
+                <td th:text="${inventory.minimumStock}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(inventoryItems)}">
+                <td colspan="5">No low-stock items found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer class="site-footer">WEAVERY · Store management</footer>
+</body>
+</html>
